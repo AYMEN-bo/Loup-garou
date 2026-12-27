@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ليلة الذئاب - لوغارو</title>
+<meta name="theme-color" content="#1e1b4b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
@@ -26,7 +29,7 @@ button:disabled{opacity:.4}
 <main>
 <div class="moon">🐺</div>
 <h1>ليلة الذئاب - لوغارو</h1>
-<div class="c"><button id="mute">🔊</button></div>
+<div class="c"><button id="mute">🔊</button> <button id="ins" hidden>📲 ثبّت اللعبة</button></div>
 <div id="app" class="g">
 <input id="nm" placeholder="اسمك في اللعبة" maxlength="20">
 <button class="w main" onclick="host()">➕ أنشئ غرفة</button>
@@ -204,6 +207,13 @@ document.addEventListener('click',e=>{
  if(e.target.id==='mute'){muted=!muted;e.target.textContent=muted?'🔇':'🔊';if(gain)gain.gain.value=muted?0:.04}
  wind();const b=e.target.closest('[data-id]');if(b)send(b.dataset.id);
 });
+</script>
+<script>
+let installEvent;
+const insBtn=document.getElementById('ins');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;insBtn.hidden=false});
+insBtn.onclick=()=>{installEvent.prompt();insBtn.hidden=true};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
