@@ -3,173 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوغارو</title>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<title>ليلة الذئاب - لوغارو</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-body{margin:0;background:#19213f;color:#eef0fa;font:17px/1.6 Tajawal,sans-serif;transition:background .8s}
-body.day{background:#e9dcc0;color:#2a2233}
-main{max-width:440px;margin:auto;padding:20px}
-h1,h2{font-family:'Aref Ruqaa',serif;text-align:center;margin:8px 0}h1{font-size:46px}
-.moon{width:90px;height:90px;margin:auto;border-radius:50%;box-shadow:-22px 12px 0 0 #f2e7c4;transform:translate(14px,-8px)}
-.day .moon{background:#e8912d;box-shadow:0 0 30px #e8912d;transform:none}
-input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border-radius:10px;border:2px solid #7c86b8;background:transparent;color:inherit}
-button{cursor:pointer;font-weight:700}
-.main{background:#a82438;border-color:#a82438;color:#fff}
-.role{border:3px double currentColor;border-radius:6px;padding:10px;text-align:center}
-.p{display:flex;justify-content:space-between;text-align:right}
-.dead{opacity:.45;text-decoration:line-through}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#1e1b4b 0,#090d16 55%,#030712);color:#f8fafc;font:15px/1.6 Cairo,sans-serif}
+main{max-width:480px;margin:auto;padding:14px}
+.g{background:rgba(15,23,42,.72);border:1px solid #ffffff1a;border-radius:20px;padding:12px;margin:8px 0}
+h1,h2,h3{margin:6px 0;text-align:center}
+input,button{font:inherit;font-weight:700;color:inherit;border-radius:14px;border:1px solid #ffffff26;background:#ffffff0d;padding:10px;box-sizing:border-box}
+input,.w{width:100%;margin:5px 0}
+button:disabled{opacity:.4}
+.main{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
+.dead{opacity:.45}
+.moon{width:60px;height:60px;margin:auto;border-radius:20px;display:grid;place-items:center;font-size:32px;background:linear-gradient(135deg,#6366f1,#7e22ce);box-shadow:0 0 60px #c4b5fd59}
 .c{text-align:center}
 </style>
 </head>
 <body>
-<main id="app">
-<div class="moon"></div><h1>لوغارو</h1>
-<input id="nm" placeholder="اسمك" maxlength="16">
-<button class="main" onclick="host()">أنشئ غرفة</button>
-<input id="cd" placeholder="رمز الغرفة" inputmode="numeric">
-<button onclick="join()">ادخل الغرفة</button>
+<main>
+<div class="moon">🐺</div>
+<h1>ليلة الذئاب - لوغارو</h1>
+<div class="c"><button id="mute">🔊</button></div>
+<div id="app" class="g">
+<input id="nm" placeholder="اسمك في اللعبة" maxlength="20">
+<button class="w main" onclick="host()">➕ أنشئ غرفة</button>
+<input id="cd" placeholder="رمز الغرفة" maxlength="5">
+<button class="w" onclick="join()">ادخل الغرفة</button>
 <p id="er" class="c"></p>
+</div>
 </main>
 <script>
-const R={wolf:'🐺 ذئب',doctor:'🩺 طبيب',seer:'🔮 عرّافة',witch:'🧪 ساحرة',villager:'🧑‍🌾 قروي'};
-const ORDER=['doctor','wolves','seer','witch','day','vote'];
-const TIME={doctor:25,wolves:35,seer:25,witch:30,day:120,vote:45};
-const ACT={doctor:'doctor',wolves:'wolf',seer:'seer',witch:'witch'};
-const SAY={lobby:'في انتظار اللاعبين',doctor:'القرية تنام. الطبيب يستيقظ',wolves:'الطبيب ينام. الذئاب تستيقظ',seer:'الذئاب تنام. العرافة تستيقظ',witch:'العرافة تنام. الساحرة تستيقظ',day:'طلع الصباح. تناقشوا',vote:'وقت التصويت',end:'انتهت اللعبة'};
+const R={wolf_father:['🐺','لو بير (الذئب الأب)','مرة واحدة في الليلة 1 أو 2 يمكنك العدوى بدل القتل'],wolf_black:['🌑','لو نوار (الذئب الأسود)','تسكت لاعبًا فلا يصوت غدًا'],wolf_simple:['🐾','لو سامبل','اختر الضحية مع الذئاب'],seer:['🔮','العرافة','تكشف حقيقة لاعب كل ليلة'],doctor:['🛡️','الدكتور','تحمي لاعبًا من الذئاب'],corbeau:['🐦','الكوربو','تضع على لاعب صوتين'],witch:['🧪','الساحرة','جرعة إنقاذ وجرعة سم، مرة لكل منهما'],hunter:['🏹','الشاغور','مع القرية'],salvateur:['⚔️','الحارس','مع القرية'],mayor:['🎖️','العمدة','صوتك بصوتين'],fool:['🤡','المهرج','مع القرية'],wild_child:['🧒','الطفل البري','مع القرية'],villager:['🧑‍🌾','القروي','اكتشف الذئاب وصوّت']};
+const ROLE=k=>R[k][0]+' '+R[k][1];
+const wolf=k=>!!k&&k.startsWith('wolf');
+const ORDER=['seer','doctor','corbeau','wolves','black','witch','day'];
+const WHO={seer:p=>p.role==='seer',doctor:p=>p.role==='doctor',corbeau:p=>p.role==='corbeau',wolves:p=>wolf(p.role),black:p=>p.role==='wolf_black',witch:p=>p.role==='witch',day:p=>p.id!==G.n.mute};
+const SAY={lobby:'في انتظار اللاعبين',seer:'🔮 العرافة تستيقظ',doctor:'🛡️ الدكتور يستيقظ',corbeau:'🐦 الكوربو يستيقظ',wolves:'🐺 الذئاب تستيقظ',black:'🌑 الذئب الأسود يستيقظ',witch:'🧪 الساحرة تستيقظ',day:'☀️ صوّتوا مباشرة',end:'انتهت اللعبة'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let V,isHost,link,code,last,myName;
-let G={players:[],phase:'lobby',log:''},conns={};
+let V,isHost,link,code,myName,last,sum,decoy,ac,gain,muted,card=false,conns={};
+let G={players:[],phase:'lobby',log:'',n:{},cfg:{wolf_black:1,wolf_simple:0,seer:1,doctor:1,corbeau:1,witch:1,hunter:1,salvateur:0,mayor:0,fool:0,wild_child:0}};
 const P=id=>G.players.find(p=>p.id===id);
-const fail=()=>{const m='تعذّر الاتصال. تأكد من الرمز والإنترنت ثم حدّث الصفحة.';$('er')?$('er').textContent=m:alert(m)};
-function getName(){myName=$('nm').value.trim();if(!myName)$('er').textContent='اكتب اسمك أولًا';return myName}
-
+const err=m=>$('er')?$('er').textContent=m:alert(m);
+const fail=()=>err('تعذّر الاتصال. تأكد من الرمز والإنترنت ثم حدّث الصفحة.');
+const getName=()=>{myName=$('nm').value.trim();if(!myName)err('اكتب اسمك أولًا');return myName};
 function host(){
- if(!getName())return;isHost=true;code=String(Math.floor(10000+Math.random()*90000));
- const peer=new Peer('lgsa7-'+code);peer.on('error',fail);
+ if(!getName())return;isHost=true;
+ code=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+ const peer=new Peer('lgnight-'+code);peer.on('error',fail);
  peer.on('open',()=>{G.players=[{id:'h',name:myName,alive:true}];cast()});
  peer.on('connection',c=>{
   c.on('data',m=>{
-   if(m.t==='join'){
-    const name=String(m.name).slice(0,16),old=G.players.find(p=>p.name===name);
-    if(old&&old.id!=='h'&&!conns[old.id]?.open){c.pid=old.id}
-    else if(!old&&G.phase==='lobby'){c.pid=c.peer;G.players.push({id:c.peer,name,alive:true})}
-    else return c.send({err:'الاسم مستخدم أو اللعبة بدأت'});
-    conns[c.pid]=c;cast();
-   } else if(c.pid)act(c.pid,m.target);
+   if(m.t!=='join')return void(c.pid&&act(c.pid,String(m.x)));
+   const name=String(m.name).slice(0,20),old=G.players.find(p=>p.name===name);
+   if(old&&old.id!=='h'&&!conns[old.id]?.open)c.pid=old.id;
+   else if(!old&&G.phase==='lobby'){c.pid=c.peer;G.players.push({id:c.peer,name,alive:true})}
+   else return c.send({err:'الاسم مستخدم أو اللعبة بدأت'});
+   conns[c.pid]=c;cast();
   });
   c.on('close',()=>{if(G.phase==='lobby'){G.players=G.players.filter(p=>p.id!==c.pid);cast()}});
  });
 }
 function join(){
- if(!getName())return;const room=$('cd').value.trim();code=room;
+ if(!getName())return;const room=$('cd').value.trim().toUpperCase();
  const peer=new Peer();peer.on('error',fail);
- peer.on('open',()=>{link=peer.connect('lgsa7-'+room,{reliable:true});
+ peer.on('open',()=>{link=peer.connect('lgnight-'+room,{reliable:true});
   link.on('open',()=>link.send({t:'join',name:myName}));
-  link.on('data',v=>v.err?$('er').textContent=v.err:show(v));
-  link.on('close',fail)});
+  link.on('data',v=>v.err?err(v.err):show(v));link.on('close',fail)});
 }
-
-const can=p=>p.alive&&!p.done&&(G.phase==='vote'||ACT[G.phase]===p.role);
+const can=p=>p.alive&&!p.done&&!!WHO[G.phase]?.(p);
+function tally(){
+ const t={},c=G.n.crow;if(c&&P(c).alive)t[c]=2;
+ G.players.forEach(p=>{if(p.alive&&p.pick)t[p.pick]=(t[p.pick]||0)+(p.role==='mayor'?2:1)});return t;
+}
 function view(p){
- const marks=G.phase==='vote'||(G.phase==='wolves'&&p.role==='wolf');
+ const N=G.n,ph=G.phase,votes=ph==='day'?tally():{};
  let info=p.info||'';
- if(G.phase==='witch'&&p.role==='witch'&&p.alive){const v=P(G.night.victim);info=v?'ضحية الذئاب: '+v.name:'لا ضحية الليلة'}
- return {code,phase:G.phase,log:G.log,info,left:Math.max(0,(G.end-Date.now())/1000)||0,
-  me:{id:p.id,role:p.role,alive:p.alive},act:G.phase!=='lobby'&&G.phase!=='end'&&can(p),
-  heal:G.heal&&!!G.night?.victim,poison:G.poison,last:G.phase==='doctor'&&p.role==='doctor'?G.lastSave:null,
+ if(ph==='witch'&&p.role==='witch'&&p.alive)info=N.victim?'ضحية الذئاب: '+P(N.victim).name:'لا ضحية الليلة';
+ return{code,phase:ph,round:G.round,log:G.log,winner:G.winner,info,cfg:G.cfg,act:can(p),
+  me:{id:p.id,role:p.role,alive:p.alive,muted:N.mute===p.id},
+  infect:ph==='wolves'&&p.role==='wolf_father'&&G.infect&&G.round<=2,heal:G.heal&&!!N.victim,kill:G.kill,
   players:G.players.map(q=>({id:q.id,name:q.name,alive:q.alive,
-   role:G.phase==='end'||!q.alive||q.id===p.id||(p.role==='wolf'&&q.role==='wolf')?q.role:null,
-   marks:marks?G.players.filter(x=>x.pick===q.id).length:0}))};
+   role:ph==='end'||q.id===p.id||(wolf(p.role)&&wolf(q.role))?q.role:null,
+   n:ph==='day'?votes[q.id]||0:ph==='wolves'&&wolf(p.role)?G.players.filter(x=>x.pick===q.id).length:0}))};
 }
 function cast(){G.players.forEach(p=>p.id==='h'?show(view(p)):conns[p.id]?.open&&conns[p.id].send(view(p)))}
-
+function cfg(k,d){
+ if(d>0&&1+Object.values(G.cfg).reduce((a,b)=>a+b,0)>=G.players.length)return;
+ G.cfg[k]=Math.max(0,Math.min(5,G.cfg[k]+d));cast();
+}
 function start(){
  const n=G.players.length;if(n<4)return;
- const roles=Array(Math.max(1,Math.round(n/4))).fill('wolf').concat('doctor','seer');
- if(n>=6)roles.push('witch');
+ let roles=['wolf_father'],w=0;
+ for(const k in G.cfg)for(let i=0;i<G.cfg[k];i++)roles.push(k);
  while(roles.length<n)roles.push('villager');
- for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roles[i],roles[j]]=[roles[j],roles[i]]}
- G.players.forEach((p,i)=>Object.assign(p,{role:roles[i],alive:true,info:''}));
- G.heal=G.poison=true;G.lastSave=null;G.log='وزّعت الأدوار';phase('doctor');
+ // الذئاب أقل من نصف اللاعبين
+ roles=roles.slice(0,n).map(r=>wolf(r)&&++w>(n-1>>1)?'villager':r);
+ for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[roles[i],roles[j]]=[roles[j],roles[i]]}
+ G.players.forEach((p,i)=>Object.assign(p,{role:roles[i],alive:true}));
+ G.heal=G.kill=G.infect=true;G.round=1;G.log='بدأ الليل... أغمضوا أعينكم';phase('seer');
 }
+function again(){G.phase='lobby';G.log='';G.players.forEach(p=>Object.assign(p,{alive:true,role:null,info:''}));cast()}
 function later(ms){clearTimeout(G.t);G.t=setTimeout(next,ms)}
 function phase(ph){
- G.phase=ph;G.players.forEach(p=>{p.done=false;p.pick=null});
- if(ph==='doctor'){G.night={};G.players.forEach(p=>p.info='')}
- G.end=Date.now()+TIME[ph]*1000;
- // دور بلا لاعب حي: ننتظر وقتًا عشوائيًا حتى لا ينكشف أمره
- later(ACT[ph]&&!G.players.some(can)?9000+Math.random()*9000:TIME[ph]*1000);
- cast();
-}
-function act(id,target){
- const p=P(id),t=P(target);if(!p||!can(p))return;
- if(G.phase==='witch'){
-  if(target==='heal'){if(G.heal&&G.night.victim){G.night.heal=true;G.heal=false;cast()}return}
-  if(target!=='skip'){if(!G.poison||!t?.alive)return;G.night.poison=target;G.poison=false}
- } else {
-  if(!t?.alive)return;
-  if(G.phase==='doctor'){if(target===G.lastSave)return;G.night.save=G.lastSave=target}
-  if(G.phase==='wolves'){if(t.role==='wolf')return;p.pick=target}
-  if(G.phase==='seer')p.info=t.name+' هو: '+R[t.role];
-  if(G.phase==='vote')p.pick=target;
+ G.phase=ph;G.players.forEach(p=>{p.done=false;p.pick=null});clearTimeout(G.t);
+ if(ph==='seer'){G.n={};G.players.forEach(p=>p.info='')}
+ if(ph!=='day'){
+  if(!G.players.some(WHO[ph]))return next();
+  later(G.players.some(can)?60000:6000+Math.random()*6000);
  }
- p.done=true;
- if(!G.players.some(can))later(G.phase==='seer'?5000:1500);
  cast();
 }
-function winner(voters,tieKills){
- const n={};voters.forEach(p=>p.pick&&(n[p.pick]=(n[p.pick]||0)+1));
- const max=Math.max(0,...Object.values(n)),w=Object.keys(n).filter(k=>n[k]===max);
- return w.length&&(tieKills||w.length===1)?w[Math.floor(Math.random()*w.length)]:null;
+function act(id,x){
+ const p=P(id);if(!p||!can(p))return;
+ const inf=x.startsWith('inf:'),t=P(inf?x.slice(4):x),ph=G.phase,N=G.n;
+ if(x!=='skip'&&x!=='heal'&&!t?.alive)return;
+ if(ph==='witch'){
+  if(x==='heal'){if(!G.heal||!N.victim)return;N.healed=true;G.heal=false}
+  else if(x!=='skip'){if(!G.kill)return;N.poison=x;G.kill=false}
+ }else if(t){
+  if(ph==='seer')p.info=t.name+(wolf(t.role)?' من الذئاب 🐺':' ليس ذئبًا');
+  if(ph==='doctor')N.save=t.id;
+  if(ph==='corbeau')N.crow=t.id;
+  if(ph==='black')N.mute=t.id;
+  if(ph==='wolves'){if(wolf(t.role))return;if(inf){if(p.role!=='wolf_father'||!G.infect||G.round>2)return;N.infect=t.id;G.infect=false}p.pick=t.id}
+  if(ph==='day')p.pick=t.id;
+ }
+ if(ph!=='day'){p.done=true;if(!G.players.some(can))later(ph==='seer'?4000:1200)}
+ cast();
 }
+const best=t=>{const m=Math.max(0,...Object.values(t));return Object.keys(t).filter(k=>t[k]===m)};
 function over(){
- const a=G.players.filter(p=>p.alive),w=a.filter(p=>p.role==='wolf').length;
+ const a=G.players.filter(p=>p.alive),w=a.filter(p=>wolf(p.role)).length;
  if(w&&w<a.length-w)return false;
- G.log+=w?' — فازت الذئاب 🐺':' — فازت القرية 🎉';G.phase='end';clearTimeout(G.t);cast();return true;
+ G.winner=w?'🐺 فاز الذئاب!':'🎉 فاز القرويون!';G.phase='end';clearTimeout(G.t);cast();return true;
 }
 function next(){
- const ph=G.phase,alive=G.players.filter(p=>p.alive);
- if(ph==='wolves')G.night.victim=winner(alive.filter(p=>p.role==='wolf'),true);
- if(ph==='witch'){
-  const N=G.night,dead=new Set();
-  if(N.victim&&N.victim!==N.save&&!N.heal)dead.add(N.victim);
-  if(N.poison)dead.add(N.poison);
-  dead.forEach(id=>P(id).alive=false);
-  G.log=dead.size?'مات هذه الليلة: '+[...dead].map(id=>P(id).name).join(' و '):'لم يمت أحد هذه الليلة';
-  if(over())return;
+ const ph=G.phase,N=G.n;
+ if(ph==='wolves'&&!N.infect){
+  const t={};G.players.forEach(p=>{if(p.alive&&wolf(p.role)&&p.pick)t[p.pick]=(t[p.pick]||0)+1});
+  const w=best(t);N.victim=w[Math.random()*w.length|0];
  }
- if(ph==='vote'){
-  const v=P(winner(alive,false));
-  if(v){v.alive=false;G.log='أعدمت القرية '+v.name+' وكان '+R[v.role]}else G.log='تعادل، لم يُعدم أحد';
-  if(over())return;return phase('doctor');
+ if(ph==='witch'){
+  const ev=[],dead=new Set();
+  if(N.infect){P(N.infect).role='wolf_simple';ev.push('🧬 استخدم لو بير العدوى في الظلام')}
+  if(N.victim){if(N.victim===N.save||N.healed)ev.push('🛡️ نجت ضحية الذئاب الليلة');else dead.add(N.victim)}
+  if(N.poison)dead.add(N.poison);
+  dead.forEach(id=>{P(id).alive=false;ev.push('💀 سقط '+P(id).name)});
+  if(N.crow&&P(N.crow).alive)ev.push('🐦 وضع الكوربو صوتين على '+P(N.crow).name);
+  if(N.mute&&P(N.mute).alive)ev.push('🤫 أسكت الذئب الأسود '+P(N.mute).name);
+  G.log=ev.join(' • ')||'🌅 ليلة هادئة';
+  if(over())return;return phase('day');
+ }
+ if(ph==='day'){
+  const w=best(tally()),v=w.length===1&&P(w[0]);
+  if(v){v.alive=false;G.log='⚖️ طردت القرية '+v.name+' ('+ROLE(v.role)+')'}else G.log='لم تتفق القرية على أحد';
+  if(over())return;G.round++;return phase('seer');
  }
  phase(ORDER[ORDER.indexOf(ph)+1]);
 }
-
-function send(target){isHost?act('h',target):link.send({t:'act',target})}
+function send(x){isHost?act('h',x):link.send({t:'act',x})}
+function check(){const ok=+$('mi').value===sum;$('mf').textContent=ok?'✅ أحسنت':'❌ حاول مرة أخرى'}
 function show(v){
- V=v;V.end=Date.now()+v.left*1000;
- if(last!==v.phase){last=v.phase;if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAY[v.phase]);u.lang='ar-SA';speechSynthesis.speak(u)}}
- document.body.className=['day','vote'].includes(v.phase)?'day':'';
- const me=v.me,lobby=v.phase==='lobby';
- let h='<div class="moon"></div><h2>'+SAY[v.phase]+'</h2>';
- if(lobby)h+='<p class="c">رمز الغرفة</p><h1>'+esc(v.code)+'</h1>';
- else h+=(v.phase==='end'?'':'<h2 id="tm"></h2>')+'<div class="role">دورك: '+R[me.role]+(me.alive?'':' (ميت، لا تتكلم)')+'</div><p class="c">'+esc(v.log)+'<br>'+esc(v.info)+'</p>';
- for(const q of v.players){
-  const ok=v.act&&q.alive&&!(v.phase==='wolves'&&q.role==='wolf')&&q.id!==v.last;
-  h+='<button class="p'+(q.alive?'':' dead')+'" data-id="'+esc(q.id)+'"'+(ok?'':' disabled')+'><span>'+esc(q.name)+'</span><span>'+(q.role&&!lobby?R[q.role]:'')+(q.marks?' ✋'+q.marks:'')+'</span></button>';
+ V=v;const me=v.me,ph=v.phase,end=ph==='end';
+ if(last!==ph){last=ph;const a=2+Math.random()*12|0,b=2+Math.random()*12|0;sum=a+b;
+  decoy=`<div class="g c">🧮 تمويه ليلي<h2 dir="ltr">${a} + ${b} = ?</h2><input id="mi" type="number"><button class="w" onclick="check()">تحقق</button><div id="mf"></div></div>`}
+ let h=`<h2>${end?v.winner:SAY[ph]}</h2>`;
+ if(ph==='lobby'){
+  h+=`<p class="c">رمز الغرفة</p><h1>${esc(v.code)}</h1><div class="grid">${v.players.map(q=>`<div class="g">🧑 ${esc(q.name)}</div>`).join('')}</div>`;
+  h+=isHost?`<h3>⚙️ الأدوار (لو بير ثابت)</h3>${Object.keys(v.cfg).map(k=>`<div class="row"><span>${ROLE(k)}</span><span><button onclick="cfg('${k}',-1)">−</button> ${v.cfg[k]} <button onclick="cfg('${k}',1)">+</button></span></div>`).join('')}<button class="w main" onclick="start()" ${v.players.length<4?'disabled':''}>🎲 بدء اللعبة (${v.players.length} لاعبين، أقلها 4)</button>`:'<p class="c">⏳ بانتظار مالك الغرفة</p>';
+ }else{
+  h+=`<p class="c">${end?'':'الليلة '+v.round+'<br>'}${esc(v.log)}</p><button class="w" onclick="card=!card;show(V)">🎭 ${card?'إخفاء':'إظهار'} دوري السري</button>`;
+  if(card)h+=`<div class="g c role">${ROLE(me.role)}<br><small>${R[me.role][2]}</small></div>`;
+  if(v.info)h+=`<p class="c">${esc(v.info)}</p>`;
+  if(!me.alive&&!end)h+='<p class="c">💀 خرجت من اللعبة، لا تتكلم</p>';
+  if(me.muted&&ph==='day')h+='<p class="c">🤫 أسكتك الذئب الأسود</p>';
+  if(v.act){
+   const list=v.players.filter(q=>q.alive&&(ph==='doctor'||q.id!==me.id)&&!(ph==='wolves'&&wolf(q.role)));
+   if(ph!=='witch'||v.kill)h+=`<div class="grid">${list.map(q=>`<button data-id="${esc(q.id)}">${ph==='witch'?'تسميم ':''}${esc(q.name)} ${q.n?'✋'+q.n:''}</button>`).join('')}</div>`;
+   if(v.infect)h+=`<div class="grid">${list.map(q=>`<button data-id="inf:${esc(q.id)}">🧬 عدوى ${esc(q.name)}</button>`).join('')}</div>`;
+   if(ph==='witch'&&v.heal)h+='<button class="w main" data-id="heal">💚 إنقاذ الضحية</button>';
+   if(ph!=='day')h+='<button class="w" data-id="skip">تخطي الدور ⏭</button>';
+  }else if(!end&&ph!=='day'&&me.alive)h+=decoy;
+  h+=`<h3>👥 اللاعبون</h3><div class="grid">${v.players.map(q=>`<div class="g${q.alive?'':' dead'}">${q.alive?'🟢':'💀'} ${esc(q.name)} ${ph==='day'&&q.n?'✋'+q.n:''}${q.role&&(end||card)?'<br><small>'+ROLE(q.role)+'</small>':''}</div>`).join('')}</div>`;
+  if(isHost&&ph==='day')h+='<button class="w main" onclick="next()">⚖️ إنهاء التصويت والانتقال لليل</button>';
+  if(isHost&&end)h+='<button class="w main" onclick="again()">🔄 إعادة اللعب في نفس الغرفة</button>';
  }
- if(v.act&&v.phase==='witch')h+=(v.heal?'<button class="main" data-id="heal">أنقذ الضحية</button>':'')+(v.poison?'<p class="c">لتسميم لاعب اضغط اسمه</p>':'')+'<button data-id="skip">أنهِ دوري</button>';
- if(isHost&&lobby)h+='<button class="main" onclick="start()"'+(v.players.length<4?' disabled':'')+'>ابدأ اللعبة ('+v.players.length+' لاعبين، أقلها 4)</button>';
- if(isHost&&v.phase==='day')h+='<button class="main" onclick="next()">انتقلوا للتصويت</button>';
- if(isHost&&v.phase==='end')h+='<button class="main" onclick="start()">جولة جديدة</button>';
- $('app').innerHTML=h;tick();
+ $('app').innerHTML=h;
 }
-function tick(){const e=$('tm');if(e)e.textContent=Math.max(0,Math.ceil((V.end-Date.now())/1000))}
-setInterval(tick,500);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&!b.disabled)send(b.dataset.id)});
+function wind(){
+ const A=window.AudioContext||window.webkitAudioContext;if(ac||!A)return;ac=new A;
+ const b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;s.loop=true;f.frequency.value=220;
+ gain=ac.createGain();gain.gain.value=muted?0:.04;s.connect(f);f.connect(gain);gain.connect(ac.destination);s.start();
+}
+document.addEventListener('click',e=>{
+ if(e.target.id==='mute'){muted=!muted;e.target.textContent=muted?'🔇':'🔊';if(gain)gain.gain.value=muted?0:.04}
+ wind();const b=e.target.closest('[data-id]');if(b)send(b.dataset.id);
+});
 </script>
 </body>
 </html>
