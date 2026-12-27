@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوغارو</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+body{margin:0;background:#19213f;color:#eef0fa;font:17px/1.6 Tajawal,sans-serif;transition:background .8s}
+body.day{background:#e9dcc0;color:#2a2233}
+main{max-width:440px;margin:auto;padding:20px}
+h1,h2{font-family:'Aref Ruqaa',serif;text-align:center;margin:8px 0}h1{font-size:46px}
+.moon{width:90px;height:90px;margin:auto;border-radius:50%;box-shadow:-22px 12px 0 0 #f2e7c4;transform:translate(14px,-8px)}
+.day .moon{background:#e8912d;box-shadow:0 0 30px #e8912d;transform:none}
+input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border-radius:10px;border:2px solid #7c86b8;background:transparent;color:inherit}
+button{cursor:pointer;font-weight:700}
+.main{background:#a82438;border-color:#a82438;color:#fff}
+.role{border:3px double currentColor;border-radius:6px;padding:10px;text-align:center}
+.p{display:flex;justify-content:space-between;text-align:right}
+.dead{opacity:.45;text-decoration:line-through}
+.c{text-align:center}
+</style>
+</head>
+<body>
+<main id="app">
+<div class="moon"></div><h1>لوغارو</h1>
+<input id="nm" placeholder="اسمك" maxlength="16">
+<button class="main" onclick="host()">أنشئ غرفة</button>
+<input id="cd" placeholder="رمز الغرفة" inputmode="numeric">
+<button onclick="join()">ادخل الغرفة</button>
+<p id="er" class="c"></p>
+</main>
+<script>
+const R={wolf:'🐺 ذئب',doctor:'🩺 طبيب',seer:'🔮 عرّافة',witch:'🧪 ساحرة',villager:'🧑‍🌾 قروي'};
+const ORDER=['doctor','wolves','seer','witch','day','vote'];
+const TIME={doctor:25,wolves:35,seer:25,witch:30,day:120,vote:45};
+const ACT={doctor:'doctor',wolves:'wolf',seer:'seer',witch:'witch'};
+const SAY={lobby:'في انتظار اللاعبين',doctor:'القرية تنام. الطبيب يستيقظ',wolves:'الطبيب ينام. الذئاب تستيقظ',seer:'الذئاب تنام. العرافة تستيقظ',witch:'العرافة تنام. الساحرة تستيقظ',day:'طلع الصباح. تناقشوا',vote:'وقت التصويت',end:'انتهت اللعبة'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let V,isHost,link,code,last,myName;
+let G={players:[],phase:'lobby',log:''},conns={};
+const P=id=>G.players.find(p=>p.id===id);
+const fail=()=>{const m='تعذّر الاتصال. تأكد من الرمز والإنترنت ثم حدّث الصفحة.';$('er')?$('er').textContent=m:alert(m)};
+function getName(){myName=$('nm').value.trim();if(!myName)$('er').textContent='اكتب اسمك أولًا';return myName}
+
+function host(){
+ if(!getName())return;isHost=true;code=String(Math.floor(10000+Math.random()*90000));
+ const peer=new Peer('lgsa7-'+code);peer.on('error',fail);
+ peer.on('open',()=>{G.players=[{id:'h',name:myName,alive:true}];cast()});
+ peer.on('connection',c=>{
+  c.on('data',m=>{
+   if(m.t==='join'){
+    const name=String(m.name).slice(0,16),old=G.players.find(p=>p.name===name);
+    if(old&&old.id!=='h'&&!conns[old.id]?.open){c.pid=old.id}
+    else if(!old&&G.phase==='lobby'){c.pid=c.peer;G.players.push({id:c.peer,name,alive:true})}
+    else return c.send({err:'الاسم مستخدم أو اللعبة بدأت'});
+    conns[c.pid]=c;cast();
+   } else if(c.pid)act(c.pid,m.target);
+  });
+  c.on('close',()=>{if(G.phase==='lobby'){G.players=G.players.filter(p=>p.id!==c.pid);cast()}});
+ });
+}
+function join(){
+ if(!getName())return;const room=$('cd').value.trim();code=room;
+ const peer=new Peer();peer.on('error',fail);
+ peer.on('open',()=>{link=peer.connect('lgsa7-'+room,{reliable:true});
+  link.on('open',()=>link.send({t:'join',name:myName}));
+  link.on('data',v=>v.err?$('er').textContent=v.err:show(v));
+  link.on('close',fail)});
+}
+
+const can=p=>p.alive&&!p.done&&(G.phase==='vote'||ACT[G.phase]===p.role);
+function view(p){
+ const marks=G.phase==='vote'||(G.phase==='wolves'&&p.role==='wolf');
+ let info=p.info||'';
+ if(G.phase==='witch'&&p.role==='witch'&&p.alive){const v=P(G.night.victim);info=v?'ضحية الذئاب: '+v.name:'لا ضحية الليلة'}
+ return {code,phase:G.phase,log:G.log,info,left:Math.max(0,(G.end-Date.now())/1000)||0,
+  me:{id:p.id,role:p.role,alive:p.alive},act:G.phase!=='lobby'&&G.phase!=='end'&&can(p),
+  heal:G.heal&&!!G.night?.victim,poison:G.poison,last:G.phase==='doctor'&&p.role==='doctor'?G.lastSave:null,
+  players:G.players.map(q=>({id:q.id,name:q.name,alive:q.alive,
+   role:G.phase==='end'||!q.alive||q.id===p.id||(p.role==='wolf'&&q.role==='wolf')?q.role:null,
+   marks:marks?G.players.filter(x=>x.pick===q.id).length:0}))};
+}
+function cast(){G.players.forEach(p=>p.id==='h'?show(view(p)):conns[p.id]?.open&&conns[p.id].send(view(p)))}
+
+function start(){
+ const n=G.players.length;if(n<4)return;
+ const roles=Array(Math.max(1,Math.round(n/4))).fill('wolf').concat('doctor','seer');
+ if(n>=6)roles.push('witch');
+ while(roles.length<n)roles.push('villager');
+ for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roles[i],roles[j]]=[roles[j],roles[i]]}
+ G.players.forEach((p,i)=>Object.assign(p,{role:roles[i],alive:true,info:''}));
+ G.heal=G.poison=true;G.lastSave=null;G.log='وزّعت الأدوار';phase('doctor');
+}
+function later(ms){clearTimeout(G.t);G.t=setTimeout(next,ms)}
+function phase(ph){
+ G.phase=ph;G.players.forEach(p=>{p.done=false;p.pick=null});
+ if(ph==='doctor'){G.night={};G.players.forEach(p=>p.info='')}
+ G.end=Date.now()+TIME[ph]*1000;
+ // دور بلا لاعب حي: ننتظر وقتًا عشوائيًا حتى لا ينكشف أمره
+ later(ACT[ph]&&!G.players.some(can)?9000+Math.random()*9000:TIME[ph]*1000);
+ cast();
+}
+function act(id,target){
+ const p=P(id),t=P(target);if(!p||!can(p))return;
+ if(G.phase==='witch'){
+  if(target==='heal'){if(G.heal&&G.night.victim){G.night.heal=true;G.heal=false;cast()}return}
+  if(target!=='skip'){if(!G.poison||!t?.alive)return;G.night.poison=target;G.poison=false}
+ } else {
+  if(!t?.alive)return;
+  if(G.phase==='doctor'){if(target===G.lastSave)return;G.night.save=G.lastSave=target}
+  if(G.phase==='wolves'){if(t.role==='wolf')return;p.pick=target}
+  if(G.phase==='seer')p.info=t.name+' هو: '+R[t.role];
+  if(G.phase==='vote')p.pick=target;
+ }
+ p.done=true;
+ if(!G.players.some(can))later(G.phase==='seer'?5000:1500);
+ cast();
+}
+function top(voters,tieKills){
+ const n={};voters.forEach(p=>p.pick&&(n[p.pick]=(n[p.pick]||0)+1));
+ const max=Math.max(0,...Object.values(n)),w=Object.keys(n).filter(k=>n[k]===max);
+ return w.length&&(tieKills||w.length===1)?w[Math.floor(Math.random()*w.length)]:null;
+}
+function over(){
+ const a=G.players.filter(p=>p.alive),w=a.filter(p=>p.role==='wolf').length;
+ if(w&&w<a.length-w)return false;
+ G.log+=w?' — فازت الذئاب 🐺':' — فازت القرية 🎉';G.phase='end';clearTimeout(G.t);cast();return true;
+}
+function next(){
+ const ph=G.phase,alive=G.players.filter(p=>p.alive);
+ if(ph==='wolves')G.night.victim=top(alive.filter(p=>p.role==='wolf'),true);
+ if(ph==='witch'){
+  const N=G.night,dead=new Set();
+  if(N.victim&&N.victim!==N.save&&!N.heal)dead.add(N.victim);
+  if(N.poison)dead.add(N.poison);
+  dead.forEach(id=>P(id).alive=false);
+  G.log=dead.size?'مات هذه الليلة: '+[...dead].map(id=>P(id).name).join(' و '):'لم يمت أحد هذه الليلة';
+  if(over())return;
+ }
+ if(ph==='vote'){
+  const v=P(top(alive,false));
+  if(v){v.alive=false;G.log='أعدمت القرية '+v.name+' وكان '+R[v.role]}else G.log='تعادل، لم يُعدم أحد';
+  if(over())return;return phase('doctor');
+ }
+ phase(ORDER[ORDER.indexOf(ph)+1]);
+}
+
+function send(target){isHost?act('h',target):link.send({t:'act',target})}
+function show(v){
+ V=v;V.end=Date.now()+v.left*1000;
+ if(last!==v.phase){last=v.phase;if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAY[v.phase]);u.lang='ar-SA';speechSynthesis.speak(u)}}
+ document.body.className=['day','vote'].includes(v.phase)?'day':'';
+ const me=v.me,lobby=v.phase==='lobby';
+ let h='<div class="moon"></div><h2>'+SAY[v.phase]+'</h2>';
+ if(lobby)h+='<p class="c">رمز الغرفة</p><h1>'+esc(v.code)+'</h1>';
+ else h+=(v.phase==='end'?'':'<h2 id="tm"></h2>')+'<div class="role">دورك: '+R[me.role]+(me.alive?'':' (ميت، لا تتكلم)')+'</div><p class="c">'+esc(v.log)+'<br>'+esc(v.info)+'</p>';
+ for(const q of v.players){
+  const ok=v.act&&q.alive&&!(v.phase==='wolves'&&q.role==='wolf')&&q.id!==v.last;
+  h+='<button class="p'+(q.alive?'':' dead')+'" data-id="'+esc(q.id)+'"'+(ok?'':' disabled')+'><span>'+esc(q.name)+'</span><span>'+(q.role&&!lobby?R[q.role]:'')+(q.marks?' ✋'+q.marks:'')+'</span></button>';
+ }
+ if(v.act&&v.phase==='witch')h+=(v.heal?'<button class="main" data-id="heal">أنقذ الضحية</button>':'')+(v.poison?'<p class="c">لتسميم لاعب اضغط اسمه</p>':'')+'<button data-id="skip">أنهِ دوري</button>';
+ if(isHost&&lobby)h+='<button class="main" onclick="start()"'+(v.players.length<4?' disabled':'')+'>ابدأ اللعبة ('+v.players.length+' لاعبين، أقلها 4)</button>';
+ if(isHost&&v.phase==='day')h+='<button class="main" onclick="next()">انتقلوا للتصويت</button>';
+ if(isHost&&v.phase==='end')h+='<button class="main" onclick="start()">جولة جديدة</button>';
+ $('app').innerHTML=h;tick();
+}
+function tick(){const e=$('tm');if(e)e.textContent=Math.max(0,Math.ceil((V.end-Date.now())/1000))}
+setInterval(tick,500);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&!b.disabled)send(b.dataset.id)});
+</script>
+</body>
+</html>
