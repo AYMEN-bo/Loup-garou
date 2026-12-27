@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ليلة الذئاب - لوغارو</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Cairo & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 55%, #030712 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: #f8fafc;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      box-shadow: 0 8px 24px -6px rgba(99, 102, 241, 0.55);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-primary:active { transform: translateY(1px); }
+    .moon-glow {
+      box-shadow: 0 0 60px rgba(196, 181, 253, 0.35);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.35s ease forwards; }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500/40 selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl glass border border-indigo-400/40 text-sm font-bold text-white shadow-2xl animate-fade"></div>
+
+  <!-- Header -->
+  <header class="w-full max-w-4xl mx-auto px-3 sm:px-4 pt-3 sm:pt-5 pb-2 sm:pb-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5 sm:gap-3">
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-700 flex items-center justify-center text-xl sm:text-2xl moon-glow shrink-0">
+        🐺
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-black tracking-tight text-white leading-tight">ليلة الذئاب - لوغارو</h1>
+        <p class="text-[10px] sm:text-[11px] text-indigo-300 font-semibold">Loup-Garou • النسخة المطورة</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <span id="connBadge" class="px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">
+        جاري التهيئة...
+      </span>
+      <button id="muteBtn" class="p-2 sm:p-2.5 rounded-xl glass hover:bg-white/10 text-base sm:text-lg active:scale-95 transition" title="كتم/تشغيل الموسيقى والصوت">🔊</button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="w-full max-w-4xl mx-auto px-3 sm:px-4 pb-8 sm:pb-12">
+
+    <!-- 1. Home / Entry Screen -->
+    <section id="screenHome" class="animate-fade mt-2 sm:mt-4">
+      <div class="glass rounded-3xl p-5 sm:p-8 shadow-2xl border border-white/10">
+        <div class="text-center mb-5 sm:mb-6">
+          <div class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-[11px] sm:text-xs font-bold mb-3">
+            🌙 تسلسل ليلي صارم + موسيقى غامضة
+          </div>
+          <h2 class="text-xl sm:text-3xl font-black text-white mb-2">ادخل إلى القرية</h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
+            أنشئ غرفة وشارك الرمز مع أصدقائك، أو انضم إلى غرفة قائمة. المضيف يتحكم في جميع الأدوار قبل البدء.
+          </p>
+        </div>
+
+        <div class="max-w-md mx-auto space-y-3.5 sm:space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">اسمك في اللعبة</label>
+            <input id="playerNameInput" type="text" maxlength="20" placeholder="مثال: أمين"
+              class="w-full px-4 py-3 sm:py-3.5 rounded-2xl bg-slate-950/70 border border-white/15 text-white text-sm sm:text-base placeholder-slate-500 focus:outline-none focus:border-indigo-400 font-bold" />
+          </div>
+
+          <button id="createRoomBtn" class="w-full btn-primary py-3.5 sm:py-4 rounded-2xl font-black text-white text-sm sm:text-base">
+            ➕ إنشاء غرفة جديدة
+          </button>
+
+          <div class="flex items-center gap-3 my-1 sm:my-2">
+            <div class="h-px flex-1 bg-white/10"></div>
+            <span class="text-[11px] sm:text-xs text-slate-400 font-bold">أو الانضمام برمز</span>
+            <div class="h-px flex-1 bg-white/10"></div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="joinCodeInput" type="text" maxlength="6" placeholder="رمز الغرفة"
+              class="w-full sm:flex-1 px-4 py-3 rounded-2xl bg-slate-950/70 border border-white/15 text-white placeholder-slate-500 uppercase tracking-widest text-center font-black focus:outline-none focus:border-indigo-400" />
+            <button id="joinRoomBtn" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 font-black text-white transition text-sm sm:text-base">
+              دخول
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Lobby Screen -->
+    <section id="screenLobby" class="hidden animate-fade mt-4 space-y-4">
+      <div class="glass rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <div class="text-xs text-slate-400 font-bold mb-1">رمز الغرفة</div>
+            <div class="flex items-center gap-2">
+              <span id="lobbyRoomCode" class="text-2xl sm:text-3xl font-black tracking-widest text-indigo-300">----</span>
+              <button id="copyCodeBtn" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">نسخ</button>
+            </div>
+          </div>
+          <button id="leaveRoomBtn" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-xs font-bold">
+            مغادرة
+          </button>
+        </div>
+
+        <h3 class="text-sm font-black text-white mb-3">اللاعبون في الغرفة (<span id="lobbyPlayerCount">0</span>)</h3>
+        <div id="lobbyPlayersList" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-5"></div>
+
+        <!-- Host Role Config -->
+        <div id="hostRolePanel" class="hidden pt-4 border-t border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-black text-amber-300">⚙️ تخصيص الأدوار (خاص بمالك الغرفة)</h3>
+            <div class="flex items-center gap-2">
+              <span id="roleSlotsCounter" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                الأدوار: 1 / 1
+              </span>
+              <span class="text-[11px] text-slate-400">لو بير ثابت دائماً (1)</span>
+            </div>
+          </div>
+          <div id="roleConfigGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5"></div>
+
+          <button id="startGameBtn" class="w-full btn-primary py-3.5 rounded-2xl font-black text-white text-base disabled:opacity-40 disabled:cursor-not-allowed">
+            🚀 بدء اللعبة وتوزيع الأدوار
+          </button>
+          <p id="minPlayersHint" class="hidden text-center text-xs text-rose-300 font-bold mt-2">
+            ⚠️ لا يمكن بدء اللعبة إلا إذا كان عدد اللاعبين فوق 3 (4 لاعبين على الأقل).
+          </p>
+        </div>
+
+        <div id="guestWaitMsg" class="hidden text-center py-4 px-3 rounded-2xl bg-white/5 text-sm text-slate-300 font-semibold">
+          ⏳ بانتظار مالك الغرفة لتعديل الأدوار وبدء اللعبة...
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Game Screen -->
+    <section id="screenGame" class="hidden animate-fade mt-4 space-y-4">
+      <!-- Top Phase Bar -->
+      <div id="phaseBanner" class="glass rounded-3xl p-4 sm:p-5 border-2 border-indigo-500 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="phaseIcon" class="text-3xl sm:text-4xl">🌙</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="phaseTitle" class="text-lg sm:text-xl font-black text-white">الليلة 1</h2>
+              <span id="phaseBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/25 text-indigo-200">دور العرافة</span>
+            </div>
+            <p id="phaseSub" class="text-xs text-slate-300 mt-0.5">...</p>
+          </div>
+        </div>
+        <button id="toggleRoleCardBtn" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-black text-white">
+          👁️ إظهار دوري السري
+        </button>
+      </div>
+
+      <!-- Secret Role Card (Collapsible) -->
+      <div id="secretRoleCard" class="hidden glass rounded-3xl p-5 border border-purple-400/40 bg-purple-950/30">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="myRoleIcon" class="text-4xl">❓</div>
+            <div>
+              <div class="text-[11px] text-purple-300 font-bold">دورك السري</div>
+              <div id="myRoleName" class="text-lg font-black text-white">-</div>
+              <div id="myRoleDesc" class="text-xs text-slate-300 mt-1 max-w-md">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Last Event Banner -->
+      <div id="lastEventBox" class="hidden glass rounded-2xl p-3.5 border border-amber-400/30 bg-amber-500/10 text-xs sm:text-sm font-bold text-amber-200 text-center"></div>
+
+      <!-- Active Game Stage -->
+      <div id="gameStage" class="glass rounded-3xl p-5 sm:p-6 min-h-[220px]"></div>
+
+      <!-- Alive/Dead Roster -->
+      <div class="glass rounded-3xl p-4 sm:p-5">
+        <h3 class="text-xs font-black text-slate-300 mb-3">👥 حالة اللاعبين في القرية</h3>
+        <div id="gameRoster" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- 4. Game Over Screen -->
+    <section id="screenOver" class="hidden animate-fade mt-4">
+      <div class="glass rounded-3xl p-6 sm:p-8 text-center border border-white/10">
+        <div id="winIcon" class="text-6xl mb-3">🎉</div>
+        <h2 id="winTitle" class="text-2xl sm:text-3xl font-black text-white mb-2">انتهت اللعبة</h2>
+        <p id="winSub" class="text-sm text-slate-300 mb-6"></p>
+        <div id="revealRolesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-right mb-6"></div>
+        <button id="playAgainBtn" class="btn-primary px-8 py-3.5 rounded-2xl font-black text-white text-sm sm:text-base">
+          🔄 إعادة اللعب في نفس الغرفة
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    let soundMuted = false;
+    let bgAudioCtx = null;
+    let bgMasterGain = null;
+    let bgMusicStarted = false;
+    let bgMusicTimer = null;
+
+    // تشغيل صوت نسيم ليل هادئ فقط في الخلفية (بدون صوت عواء ذئاب)
+    function startBackgroundMusic() {
+      if (bgMusicStarted) {
+        if (bgAudioCtx && bgAudioCtx.state === 'suspended' && !soundMuted) {
+          bgAudioCtx.resume().catch(() => {});
+        }
+        return;
+      }
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        bgAudioCtx = new AudioCtx();
+        bgMasterGain = bgAudioCtx.createGain();
+        bgMasterGain.gain.value = soundMuted ? 0 : 0.06;
+        bgMasterGain.connect(bgAudioCtx.destination);
+
+        // صوت نسيم ليل هادئ جداً (Filtered Noise)
+        const bufferSize = bgAudioCtx.sampleRate * 3;
+        const noiseBuffer = bgAudioCtx.createBuffer(1, bufferSize, bgAudioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+        const wind = bgAudioCtx.createBufferSource();
+        wind.buffer = noiseBuffer;
+        wind.loop = true;
+
+        const windFilter = bgAudioCtx.createBiquadFilter();
+        windFilter.type = 'lowpass';
+        windFilter.frequency.value = 220;
+
+        const windGain = bgAudioCtx.createGain();
+        windGain.gain.value = 0.25;
+
+        wind.connect(windFilter);
+        windFilter.connect(windGain);
+        windGain.connect(bgMasterGain);
+        wind.start();
+
+        bgMusicStarted = true;
+      } catch (_) {}
+    }
+
+    // تشغيل الموسيقى تلقائياً عند أول تفاعل من اللاعب (بسبب سياسة المتصفحات)
+    ['click', 'touchstart'].forEach(ev => {
+      document.addEventListener(ev, () => startBackgroundMusic(), { once: true });
+    });
+
+    function showScreen(screenId) {
+      ['screenHome', 'screenLobby', 'screenGame', 'screenOver'].forEach(id => {
+        const el = $(id);
+        if (el) el.classList.toggle('hidden', id !== screenId);
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ رمز الغرفة: ' + text);
+      } catch (e) {
+        showToast('الرمز: ' + text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function playTone(freq = 440, dur = 0.2, type = 'sine', vol = 0.05) {
+      if (soundMuted) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, dur * 1000);
+      } catch (_) {}
+    }
+
+    $('muteBtn').addEventListener('click', () => {
+      soundMuted = !soundMuted;
+      $('muteBtn').textContent = soundMuted ? '🔇' : '🔊';
+      if (bgMasterGain && bgAudioCtx) {
+        bgMasterGain.gain.setTargetAtTime(soundMuted ? 0 : 0.08, bgAudioCtx.currentTime, 0.1);
+      } else if (!soundMuted) {
+        startBackgroundMusic();
+      }
+    });
+
+    // ===================== ROLES CONFIG =====================
+    const ROLE_INFO = {
+      wolf_father: {
+        name: 'لو بير (الذئب الأب)',
+        icon: '🐺',
+        color: 'text-red-400',
+        desc: 'زعيم الذئاب الموجود دائماً! في الليلة 1 أو 2 فقط يمكنك استخدام العدوى (مرة واحدة) لتحويل قروي إلى ذئب بدلاً من القتل.'
+      },
+      wolf_black: {
+        name: 'لو نوار (الذئب الأسود)',
+        icon: '🌑',
+        color: 'text-rose-400',
+        desc: 'أنت من فريق الذئاب! تستيقظ كل ليلة لإسكات لاعب واحد (يُمنع من التصويت في النهار التالي).'
+      },
+      wolf_simple: {
+        name: 'لو سامبل (الذئب العادي)',
+        icon: '🐾',
+        color: 'text-red-300',
+        desc: 'أنت ذئب الليل! استيقظ مع فريق الذئاب واختر قروياً لافتراسه.'
+      },
+      seer: {
+        name: 'العرافة (La Voyante)',
+        icon: '🔮',
+        color: 'text-purple-300',
+        desc: 'تستيقظين أولاً كل ليلة لكشف حقيقة لاعب واحد (ذئب أم قروي).'
+      },
+      doctor: {
+        name: 'الدكتور (Le Docteur)',
+        icon: '🛡️',
+        color: 'text-emerald-300',
+        desc: 'تستيقظ كل ليلة لحماية لاعب واحد من هجوم الذئاب.'
+      },
+      corbeau: {
+        name: 'الكوربو (Le Corbeau)',
+        icon: '🐦‍⬛',
+        color: 'text-slate-300',
+        desc: 'تستيقظ ليلاً وتضع علامة على لاعب ليبدأ النهار بصوتين ضده في التصويت.'
+      },
+      witch: {
+        name: 'الساحرة (La Sorcière)',
+        icon: '🧙‍♀️',
+        color: 'text-fuchsia-300',
+        desc: 'تملكين جرعة إنقاذ (إحياء الضحية) وجرعة سم (قتل لاعب) تُستخدم مرة واحدة لكل منهما.'
+      },
+      hunter: {
+        name: 'الشاغور (Le Chasseur)',
+        icon: '🏹',
+        color: 'text-amber-300',
+        desc: 'دور دفاعي مهم في صف القرويين ضد الذئاب.'
+      },
+      salvateur: {
+        name: 'الحارس (Le Salvateur)',
+        icon: '⚔️',
+        color: 'text-cyan-300',
+        desc: 'يحرس القرية بصلابة في صف القرويين.'
+      },
+      mayor: {
+        name: 'العمدة (Le Maire)',
+        icon: '🎖️',
+        color: 'text-yellow-300',
+        desc: 'قائد القرية! صوتك في النهار يُحسب بصوتين عند التصويت ضد المشتبه به.'
+      },
+      fool: {
+        name: 'المهرج (Le Fou)',
+        icon: '🤡',
+        color: 'text-pink-300',
+        desc: 'دور غريب لإرباك الذئاب والقرويين.'
+      },
+      wild_child: {
+        name: 'الطفل البري',
+        icon: '🧒',
+        color: 'text-orange-300',
+        desc: 'يعيش على أطراف القرية في صف القرويين.'
+      },
+      villager: {
+        name: 'القروي',
+        icon: '🧑‍🌾',
+        color: 'text-sky-300',
+        desc: 'صوتك وعقلك في النهار هما سلاح القرية لاكتشاف الذئاب.'
+      }
+    };
+
+    const DEFAULT_ROLE_CONFIG = {
+      wolf_father: 1,
+      wolf_black: 1,
+      wolf_simple: 0,
+      seer: 1,
+      doctor: 1,
+      corbeau: 1,
+      witch: 1,
+      hunter: 1,
+      salvateur: 0,
+      mayor: 0,
+      fool: 0,
+      wild_child: 0
+    };
+
+    const isWolfRole = (r) => ['wolf_father', 'wolf_black', 'wolf_simple'].includes(r);
+    const hasAliveRole = (players, role) => players.some(p => p.alive && p.role === role);
+    const hasAliveWolf = (players) => players.some(p => p.alive && isWolfRole(p.role));
+
+    // ===================== FIREBASE INIT WITH FALLBACK =====================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'loupgarou-default-app';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isOnline = false;
+    let currentRoomCode = null;
+    let roomData = null;
+    let unsubscribeRoom = null;
+    let autoSkipTimer = null;
+
+    function roomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+    }
+
+    async function initAuth() {
+      try {
+        if (typeof __firebase_config !== 'undefined') {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          isOnline = true;
+          $('connBadge').textContent = 'متصل أونلاين 🟢';
+          $('connBadge').className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+          return;
+        }
+      } catch (err) {
+        console.warn('Firebase fallback to local mode:', err);
+      }
+      // Offline / Sandbox Local Fallback
+      currentUser = { uid: 'local-' + Math.random().toString(36).slice(2, 9) };
+      isOnline = false;
+      $('connBadge').textContent = 'وضع محلي تجريبي 🟡';
+      $('connBadge').className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30';
+    }
+
+    // ===================== ROOM STATE SYNC =====================
+    async function saveRoomPatch(patch) {
+      if (isOnline && db && currentRoomCode) {
+        await updateDoc(roomDocRef(currentRoomCode), patch);
+      } else {
+        // Apply dotted patch locally
+        Object.entries(patch).forEach(([k, v]) => {
+          const parts = k.split('.');
+          let obj = roomData;
+          for (let i = 0; i < parts.length - 1; i++) {
+            if (!obj[parts[i]]) obj[parts[i]] = {};
+            obj = obj[parts[i]];
+          }
+          obj[parts[parts.length - 1]] = v;
+        });
+        renderAll();
+      }
+    }
+
+    async function createRoom() {
+      const name = $('playerNameInput').value.trim() || 'لاعب 1';
+      const code = generateRoomCode();
+      const newRoom = {
+        code,
+        hostId: currentUser.uid,
+        phase: 'lobby',
+        round: 1,
+        roleConfig: { ...DEFAULT_ROLE_CONFIG },
+        players: [{ uid: currentUser.uid, name, alive: true, role: 'villager' }],
+        nightActions: {
+          seerTarget: null,
+          doctorTarget: null,
+          corbeauTarget: null,
+          wolfTarget: null,
+          fatherInfectUsed: false,
+          fatherInfectTarget: null,
+          silencedTarget: null,
+          witchHealUsed: false,
+          witchKillUsed: false,
+          witchHealed: false,
+          witchKillTarget: null
+        },
+        votes: {},
+        corbeauCursedUid: null,
+        silencedUid: null,
+        lastEvent: '',
+        winner: null
+      };
+
+      currentRoomCode = code;
+      if (isOnline && db) {
+        await setDoc(roomDocRef(code), newRoom);
+        subscribeToRoom(code);
+      } else {
+        roomData = newRoom;
+        renderAll();
+      }
+      playTone(520, 0.2, 'sine');
+      showToast('تم إنشاء الغرفة: ' + code);
+    }
+
+    async function joinRoom() {
+      const name = $('playerNameInput').value.trim() || 'لاعب';
+      const code = $('joinCodeInput').value.trim().toUpperCase();
+      if (!code) { showToast('أدخل رمز الغرفة أولاً'); return; }
+      if (!isOnline || !db) {
+        showToast('الانضمام لغرفة أخرى يتطلب اتصالاً أونلاين.');
+        return;
+      }
+      try {
+        const snap = await getDoc(roomDocRef(code));
+        if (!snap.exists()) { showToast('الغرفة غير موجودة!'); return; }
+        const data = snap.data();
+        if (data.phase !== 'lobby') { showToast('اللعبة بدأت بالفعل في هذه الغرفة'); return; }
+        const players = data.players || [];
+        if (!players.some(p => p.uid === currentUser.uid)) {
+          players.push({ uid: currentUser.uid, name, alive: true, role: 'villager' });
+          await updateDoc(roomDocRef(code), { players });
+        }
+        currentRoomCode = code;
+        subscribeToRoom(code);
+        playTone(480, 0.2, 'sine');
+      } catch (err) {
+        showToast('تعذّر الانضمام للغرفة');
+      }
+    }
+
+    function subscribeToRoom(code) {
+      if (unsubscribeRoom) unsubscribeRoom();
+      unsubscribeRoom = onSnapshot(roomDocRef(code), (snap) => {
+        if (!snap.exists()) return;
+        roomData = snap.data();
+        renderAll();
+      }, (err) => console.error('Snapshot error:', err));
+    }
+
+    // ===================== ROLE CONFIG & START =====================
+    function getTotalConfiguredRoles(cfg) {
+      const editable = ['wolf_black', 'wolf_simple', 'seer', 'doctor', 'corbeau', 'witch', 'hunter', 'salvateur', 'mayor', 'fool', 'wild_child'];
+      let total = 1; // لو بير ثابت دائماً
+      editable.forEach(rk => { total += Number(cfg[rk] || 0); });
+      return total;
+    }
+
+    function updateRoleConfig(roleKey, delta) {
+      if (!roomData || roomData.hostId !== currentUser.uid) return;
+      if (roleKey === 'wolf_father') return; // دائماً 1
+      const cfg = { ...(roomData.roleConfig || DEFAULT_ROLE_CONFIG) };
+      const playerCount = (roomData.players || []).length;
+      const currentTotal = getTotalConfiguredRoles(cfg);
+
+      if (delta > 0 && currentTotal >= playerCount) {
+        showToast(`لا يمكنك إضافة أدوار أكثر من عدد اللاعبين (${playerCount})!`);
+        return;
+      }
+
+      cfg[roleKey] = Math.max(0, Math.min(5, Number(cfg[roleKey] || 0) + delta));
+      saveRoomPatch({ roleConfig: cfg });
+    }
+
+    async function startGame() {
+      if (!roomData || roomData.hostId !== currentUser.uid) return;
+      const players = [...roomData.players];
+      if (players.length <= 3) {
+        showToast('لا يمكن بدء اللعبة إلا إذا كان عدد اللاعبين فوق 3 (4 على الأقل)!');
+        return;
+      }
+
+      const cfg = roomData.roleConfig || DEFAULT_ROLE_CONFIG;
+
+      // بناء قائمة الأدوار (لو بير دائماً موجود)
+      const roles = ['wolf_father'];
+      ['wolf_black', 'wolf_simple', 'seer', 'doctor', 'corbeau', 'witch', 'hunter', 'salvateur', 'mayor', 'fool', 'wild_child'].forEach(r => {
+        const count = Number(cfg[r] || 0);
+        for (let i = 0; i < count; i++) roles.push(r);
+      });
+      while (roles.length < players.length) roles.push('villager');
+
+      // خلط عشوائي
+      const shuffled = roles.slice(0, players.length).sort(() => Math.random() - 0.5);
+      const assignedPlayers = players.map((p, i) => ({
+        ...p,
+        alive: true,
+        role: shuffled[i] || 'villager'
+      }));
+
+      await saveRoomPatch({
+        players: assignedPlayers,
+        phase: 'night_seer',
+        round: 1,
+        nightActions: {
+          seerTarget: null,
+          doctorTarget: null,
+          corbeauTarget: null,
+          wolfTarget: null,
+          fatherInfectUsed: false,
+          fatherInfectTarget: null,
+          silencedTarget: null,
+          witchHealUsed: false,
+          witchKillUsed: false,
+          witchHealed: false,
+          witchKillTarget: null
+        },
+        votes: {},
+        corbeauCursedUid: null,
+        silencedUid: null,
+        lastEvent: 'بدأ الليل الأول في القرية... أغمضوا أعينكم!',
+        winner: null
+      });
+      playTone(260, 0.35, 'triangle');
+    }
+
+    // ===================== NIGHT ACTIONS =====================
+    function maybeAutoSkipPhase() {
+      clearTimeout(autoSkipTimer);
+      if (!roomData || roomData.hostId !== currentUser.uid) return;
+      const ps = roomData.players;
+      const phase = roomData.phase;
+      if (phase === 'night_seer' && !hasAliveRole(ps, 'seer')) {
+        autoSkipTimer = setTimeout(() => saveRoomPatch({ phase: 'night_doctor' }), 1500);
+      } else if (phase === 'night_doctor' && !hasAliveRole(ps, 'doctor')) {
+        autoSkipTimer = setTimeout(() => saveRoomPatch({ phase: 'night_corbeau' }), 1500);
+      } else if (phase === 'night_corbeau' && !hasAliveRole(ps, 'corbeau')) {
+        autoSkipTimer = setTimeout(() => saveRoomPatch({ phase: 'night_werewolf' }), 1500);
+      } else if (phase === 'night_werewolf' && !hasAliveWolf(ps)) {
+        autoSkipTimer = setTimeout(() => saveRoomPatch({ phase: 'night_witch' }), 1500);
+      } else if (phase === 'night_wolf_black' && !hasAliveRole(ps, 'wolf_black')) {
+        autoSkipTimer = setTimeout(() => saveRoomPatch({ phase: 'night_witch' }), 1500);
+      } else if (phase === 'night_witch' && !hasAliveRole(ps, 'witch')) {
+        autoSkipTimer = setTimeout(() => resolveNightToDay(), 1500);
+      }
+    }
+
+    async function submitSeerChoice(targetUid) {
+      if (targetUid) {
+        const target = roomData.players.find(p => p.uid === targetUid);
+        if (target) {
+          const isW = isWolfRole(target.role);
+          showToast(isW ? `🔮 ${target.name} من فريق الذئاب! 🐺` : `🔮 ${target.name} ليس ذئباً.`);
+        }
+        playTone(620, 0.25, 'sine');
+      } else {
+        showToast('تم تخطي دور العرافة هذه الليلة.');
+      }
+      await saveRoomPatch({ 'nightActions.seerTarget': targetUid || null, phase: 'night_doctor' });
+    }
+
+    async function submitDoctorChoice(targetUid) {
+      if (targetUid) playTone(500, 0.2, 'sine');
+      else showToast('تم تخطي الحماية هذه الليلة.');
+      await saveRoomPatch({ 'nightActions.doctorTarget': targetUid || null, phase: 'night_corbeau' });
+    }
+
+    async function submitCorbeauChoice(targetUid) {
+      if (targetUid) playTone(300, 0.25, 'triangle');
+      else showToast('تم تخطي دور الكوربو هذه الليلة.');
+      await saveRoomPatch({ 'nightActions.corbeauTarget': targetUid || null, corbeauCursedUid: targetUid || null, phase: 'night_werewolf' });
+    }
+
+    async function submitWolfChoice(targetUid) {
+      if (targetUid) playTone(150, 0.4, 'sawtooth', 0.06);
+      else showToast('قرر الذئاب عدم القتل هذه الليلة.');
+      await saveRoomPatch({ 'nightActions.wolfTarget': targetUid || null, phase: 'night_wolf_black' });
+    }
+
+    async function submitFatherInfect(targetUid) {
+      playTone(120, 0.45, 'sawtooth', 0.07);
+      await saveRoomPatch({
+        'nightActions.fatherInfectUsed': true,
+        'nightActions.fatherInfectTarget': targetUid,
+        'nightActions.wolfTarget': null,
+        phase: 'night_wolf_black'
+      });
+    }
+
+    async function submitBlackWolfSilence(targetUid) {
+      playTone(180, 0.35, 'square', 0.05);
+      await saveRoomPatch({
+        'nightActions.silencedTarget': targetUid || null,
+        silencedUid: targetUid || null,
+        phase: 'night_witch'
+      });
+    }
+
+    async function submitWitchAction(action, targetUid = null) {
+      const patch = {};
+      if (action === 'heal') {
+        patch['nightActions.witchHealUsed'] = true;
+        patch['nightActions.witchHealed'] = true;
+      } else if (action === 'kill' && targetUid) {
+        patch['nightActions.witchKillUsed'] = true;
+        patch['nightActions.witchKillTarget'] = targetUid;
+      }
+      await saveRoomPatch(patch);
+      await resolveNightToDay();
+    }
+
+    async function resolveNightToDay() {
+      const data = roomData;
+      const na = data.nightActions || {};
+      let players = [...data.players];
+      const events = [];
+
+      // 1. عدوى لو بير
+      if (na.fatherInfectTarget) {
+        const inf = players.find(p => p.uid === na.fatherInfectTarget && p.alive);
+        if (inf) {
+          players = players.map(p => p.uid === na.fatherInfectTarget ? { ...p, role: 'wolf_simple' } : p);
+          events.push('🐺 استخدم لو بير العدوى في الظلام...');
+        }
+      }
+
+      // 2. هجوم الذئاب مقابل الدكتور والساحرة
+      if (na.wolfTarget) {
+        const saved = na.wolfTarget === na.doctorTarget || na.witchHealed;
+        const victim = players.find(p => p.uid === na.wolfTarget && p.alive);
+        if (victim && !saved) {
+          players = players.map(p => p.uid === victim.uid ? { ...p, alive: false } : p);
+          events.push(`💀 سقط "${victim.name}" ضحية لهجوم الذئاب هذه الليلة.`);
+        } else if (victim && saved) {
+          events.push('🛡️ نجح أحد الحماة في إنقاذ ضحية الذئاب الليلة!');
+        }
+      }
+
+      // 3. سم الساحرة
+      if (na.witchKillTarget) {
+        const wv = players.find(p => p.uid === na.witchKillTarget && p.alive);
+        if (wv) {
+          players = players.map(p => p.uid === wv.uid ? { ...p, alive: false } : p);
+          events.push(`🧪 قُتل "${wv.name}" بجرعة سم غامضة.`);
+        }
+      }
+
+      // 4. الكوربو
+      if (data.corbeauCursedUid) {
+        const cursed = players.find(p => p.uid === data.corbeauCursedUid && p.alive);
+        if (cursed) events.push(`🐦‍⬛ وضع الكوربو علامة على "${cursed.name}" (+2 صوت ضده اليوم).`);
+      }
+
+      // 5. لو نوار (الإسكات)
+      if (data.silencedUid) {
+        const sil = players.find(p => p.uid === data.silencedUid && p.alive);
+        if (sil) events.push(`🌑 أسكت الذئب الأسود "${sil.name}" ولن يتمكن من التصويت اليوم!`);
+      }
+
+      if (!events.length) events.push('🌅 أشرق الصباح... ليلة هادئة لم يسقط فيها أي ضحية.');
+
+      const winner = checkWinner(players);
+      await saveRoomPatch({
+        players,
+        phase: winner ? 'game_over' : 'day_discussion',
+        winner,
+        votes: {},
+        lastEvent: events.join(' ')
+      });
+    }
+
+    async function castVote(targetUid) {
+      const me = roomData.players.find(p => p.uid === currentUser.uid);
+      if (!me || !me.alive) return;
+      if (roomData.silencedUid === currentUser.uid) {
+        showToast('لقد أسكتك الذئب الأسود ولا يمكنك التصويت اليوم!');
+        return;
+      }
+      playTone(380, 0.15, 'sine');
+      await saveRoomPatch({ [`votes.${currentUser.uid}`]: targetUid });
+    }
+
+    async function endDayVoting() {
+      if (!roomData || roomData.hostId !== currentUser.uid) return;
+      const votes = roomData.votes || {};
+      const tally = {};
+      if (roomData.corbeauCursedUid) tally[roomData.corbeauCursedUid] = 2;
+      Object.entries(votes).forEach(([vUid, targetUid]) => {
+        const voter = roomData.players.find(p => p.uid === vUid);
+        const w = voter?.role === 'mayor' ? 2 : 1;
+        tally[targetUid] = (tally[targetUid] || 0) + w;
+      });
+
+      let maxV = 0, eliminated = null;
+      Object.entries(tally).forEach(([uid, cnt]) => {
+        if (cnt > maxV) { maxV = cnt; eliminated = uid; }
+      });
+
+      let players = [...roomData.players];
+      let msg = 'لم يتم الاتفاق على طرد أي لاعب اليوم.';
+      if (eliminated) {
+        const target = players.find(p => p.uid === eliminated);
+        if (target) {
+          players = players.map(p => p.uid === eliminated ? { ...p, alive: false } : p);
+          msg = `⚖️ قررت القرية طرد "${target.name}" (${ROLE_INFO[target.role]?.name || target.role}).`;
+        }
+      }
+
+      const winner = checkWinner(players);
+      await saveRoomPatch({
+        players,
+        phase: winner ? 'game_over' : 'night_seer',
+        round: winner ? roomData.round : (roomData.round || 1) + 1,
+        winner,
+        lastEvent: msg,
+        votes: {},
+        corbeauCursedUid: null,
+        silencedUid: null,
+        'nightActions.seerTarget': null,
+        'nightActions.doctorTarget': null,
+        'nightActions.corbeauTarget': null,
+        'nightActions.wolfTarget': null,
+        'nightActions.fatherInfectTarget': null,
+        'nightActions.silencedTarget': null,
+        'nightActions.witchHealed': false,
+        'nightActions.witchKillTarget': null
+      });
+    }
+
+    function checkWinner(players) {
+      const aliveWolves = players.filter(p => p.alive && isWolfRole(p.role)).length;
+      const aliveVillage = players.filter(p => p.alive && !isWolfRole(p.role)).length;
+      if (aliveWolves === 0) return 'village';
+      if (aliveWolves >= aliveVillage) return 'wolves';
+      return null;
+    }
+
+    // ===================== MATH DECOY =====================
+    let currentMathAns = 0;
+    function generateMathProblem() {
+      const a = Math.floor(Math.random() * 12) + 2;
+      const b = Math.floor(Math.random() * 12) + 2;
+      const ops = ['+', '-'];
+      const op = ops[Math.floor(Math.random() * ops.length)];
+      currentMathAns = op === '+' ? a + b : a - b;
+      return `${a} ${op} ${b} = ؟`;
+    }
+
+    function renderMathDecoy(title) {
+      const prob = generateMathProblem();
+      return `
+        <div class="text-center py-4 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold">
+            🧮 تمويه ليلي
+          </div>
+          <p class="text-sm text-slate-300">${title}</p>
+          <div class="text-3xl font-black text-white tracking-wider py-3 px-6 rounded-2xl bg-slate-950/70 inline-block border border-white/10">
+            ${prob}
+          </div>
+          <div class="flex items-center justify-center gap-2 max-w-xs mx-auto">
+            <input id="mathInput" type="number" placeholder="الإجابة"
+              class="w-28 px-3 py-2.5 rounded-xl bg-slate-950/80 border border-white/20 text-center font-black text-white focus:outline-none focus:border-indigo-400" />
+            <button onclick="window._checkMath()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-black text-white">
+              تحقق ✓
+            </button>
+          </div>
+          <div id="mathFeedback" class="text-xs font-bold h-4"></div>
+        </div>
+      `;
+    }
+
+    window._checkMath = () => {
+      const val = Number($('mathInput')?.value);
+      const fb = $('mathFeedback');
+      if (!fb) return;
+      if (val === currentMathAns) {
+        fb.textContent = '✅ أحسنت! عملية جديدة...';
+        fb.className = 'text-xs font-bold h-4 text-emerald-300';
+        setTimeout(() => {
+          const stage = $('gameStage');
+          if (stage) stage.innerHTML = renderMathDecoy('القرية نائمة... حلّ العملية الحسابية للتمويه');
+        }, 700);
+      } else {
+        fb.textContent = '❌ حاول مرة أخرى';
+        fb.className = 'text-xs font-bold h-4 text-rose-300';
+      }
+    };
+
+    // ===================== RENDERING =====================
+    function renderTargetGrid(title, sub, targets, color, btnLabel, fnName, allowSkip = true) {
+      return `
+        <div>
+          <h3 class="text-lg font-black text-white mb-1">${title}</h3>
+          <p class="text-xs text-slate-300 mb-4">${sub}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${targets.map(p => `
+              <button onclick="window.${fnName}('${p.uid}')"
+                class="p-3.5 rounded-2xl bg-white/5 hover:bg-${color}-500/20 border border-white/15 hover:border-${color}-400/50 flex items-center justify-between transition">
+                <span class="font-bold text-white text-sm">${escapeHtml(p.name)}</span>
+                <span class="px-3 py-1 rounded-lg bg-${color}-500/25 text-${color}-200 text-xs font-black">${btnLabel}</span>
+              </button>
+            `).join('')}
+          </div>
+          ${allowSkip ? `
+            <button onclick="window.${fnName}('')" class="w-full mt-3 p-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">
+              تخطي الدور (عدم فعل شيء الليلة) ⏭️
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      if (!roomData) { showScreen('screenHome'); return; }
+      const phase = roomData.phase;
+      const isHost = roomData.hostId === currentUser.uid;
+      const players = roomData.players || [];
+      const me = players.find(p => p.uid === currentUser.uid);
+
+      if (phase === 'lobby') {
+        showScreen('screenLobby');
+        $('lobbyRoomCode').textContent = roomData.code;
+        $('lobbyPlayerCount').textContent = players.length;
+        $('lobbyPlayersList').innerHTML = players.map(p => `
+          <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-2">
+            <span class="text-lg">${p.uid === roomData.hostId ? '👑' : '🧑'}</span>
+            <span class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}</span>
+          </div>
+        `).join('');
+
+        $('hostRolePanel').classList.toggle('hidden', !isHost);
+        $('guestWaitMsg').classList.toggle('hidden', isHost);
+        if (isHost) {
+          const cfg = roomData.roleConfig || DEFAULT_ROLE_CONFIG;
+          const totalRoles = getTotalConfiguredRoles(cfg);
+          const pCount = players.length;
+
+          $('roleSlotsCounter').textContent = `الأدوار: ${totalRoles} / ${pCount}`;
+          $('roleSlotsCounter').className = totalRoles > pCount
+            ? 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-500/20 text-rose-200 border border-rose-400/30'
+            : 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-indigo-500/20 text-indigo-200 border border-indigo-400/30';
+
+          const canStart = pCount > 3;
+          $('startGameBtn').disabled = !canStart;
+          $('minPlayersHint').classList.toggle('hidden', canStart);
+
+          const editable = ['wolf_father', 'wolf_black', 'wolf_simple', 'seer', 'doctor', 'corbeau', 'witch', 'hunter', 'salvateur', 'mayor', 'fool', 'wild_child'];
+          $('roleConfigGrid').innerHTML = editable.map(rk => {
+            const info = ROLE_INFO[rk];
+            const count = rk === 'wolf_father' ? 1 : (cfg[rk] || 0);
+            const disablePlus = rk === 'wolf_father' || totalRoles >= pCount;
+            return `
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10">
+                <div class="flex items-center gap-2">
+                  <span>${info.icon}</span>
+                  <span class="text-xs font-bold text-white">${info.name}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="window._cfg('${rk}', -1)" ${rk === 'wolf_father' ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-black disabled:opacity-30">-</button>
+                  <span class="w-4 text-center text-xs font-black text-indigo-300">${count}</span>
+                  <button onclick="window._cfg('${rk}', 1)" ${disablePlus ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-black disabled:opacity-30">+</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        return;
+      }
+
+      if (phase === 'game_over') {
+        showScreen('screenOver');
+        const vWin = roomData.winner === 'village';
+        $('winIcon').textContent = vWin ? '🎉' : '🐺';
+        $('winTitle').textContent = vWin ? 'فاز القرويون!' : 'فاز الذئاب!';
+        $('winSub').textContent = roomData.lastEvent || '';
+        $('revealRolesList').innerHTML = players.map(p => `
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
+            <span class="font-bold text-sm text-white">${escapeHtml(p.name)} ${p.alive ? '' : '💀'}</span>
+            <span class="text-xs font-bold ${ROLE_INFO[p.role]?.color || 'text-slate-300'}">${ROLE_INFO[p.role]?.icon || ''} ${ROLE_INFO[p.role]?.name || p.role}</span>
+          </div>
+        `).join('');
+        return;
+      }
+
+      // Active Game
+      showScreen('screenGame');
+      maybeAutoSkipPhase();
+
+      const meta = {
+        night_seer: { icon: '🔮', title: `الليلة ${roomData.round}`, badge: '1: العرافة', sub: 'تستيقظ العرافة أولاً لكشف هوية لاعب.', border: 'border-purple-500' },
+        night_doctor: { icon: '🛡️', title: `الليلة ${roomData.round}`, badge: '2: الدكتور', sub: 'الدكتور يحمي لاعباً من الهجوم.', border: 'border-emerald-500' },
+        night_corbeau: { icon: '🐦‍⬛', title: `الليلة ${roomData.round}`, badge: '3: الكوربو', sub: 'الكوربو يضع علامة (+2 صوت).', border: 'border-slate-400' },
+        night_werewolf: { icon: '🐺', title: `الليلة ${roomData.round}`, badge: '4: الذئاب', sub: 'لو بير والذئاب يختارون الضحية أو العدوى.', border: 'border-red-500' },
+        night_wolf_black: { icon: '🌑', title: `الليلة ${roomData.round}`, badge: '5: لو نوار', sub: 'الذئب الأسود يُسكت لاعباً لنهار الغد.', border: 'border-rose-500' },
+        night_witch: { icon: '🧙‍♀️', title: `الليلة ${roomData.round}`, badge: '6: الساحرة', sub: 'الساحرة تقرر استخدام الجرعات.', border: 'border-fuchsia-500' },
+        day_discussion: { icon: '☀️', title: `النهار ${roomData.round}`, badge: 'التصويت العلني', sub: 'لا يوجد وقت للحديث — صوّتوا مباشرة!', border: 'border-amber-400' }
+      }[phase] || { icon: '🌙', title: 'اللعبة جارية', badge: '', sub: '', border: 'border-indigo-500' };
+
+      $('phaseBanner').className = `glass rounded-3xl p-4 sm:p-5 border-2 ${meta.border} flex flex-wrap items-center justify-between gap-3`;
+      $('phaseIcon').textContent = meta.icon;
+      $('phaseTitle').textContent = meta.title;
+      $('phaseBadge').textContent = meta.badge;
+      $('phaseSub').textContent = meta.sub;
+
+      if (me) {
+        const info = ROLE_INFO[me.role] || ROLE_INFO.villager;
+        $('myRoleIcon').textContent = info.icon;
+        $('myRoleName').textContent = info.name;
+        $('myRoleDesc').textContent = info.desc;
+      }
+
+      if (roomData.lastEvent) {
+        $('lastEventBox').textContent = roomData.lastEvent;
+        $('lastEventBox').classList.remove('hidden');
+      } else {
+        $('lastEventBox').classList.add('hidden');
+      }
+
+      const alivePlayers = players.filter(p => p.alive);
+      const na = roomData.nightActions || {};
+      const stage = $('gameStage');
+
+      if (phase === 'night_seer') {
+        stage.innerHTML = (me?.alive && me.role === 'seer')
+          ? renderTargetGrid('🔮 دور العرافة', 'اختر لاعباً لكشف هويته', alivePlayers.filter(p => p.uid !== currentUser.uid), 'purple', 'كشف 🔮', '_seerPick')
+          : renderMathDecoy('القرية نائمة... حلّ العملية الحسابية للتمويه');
+      } else if (phase === 'night_doctor') {
+        stage.innerHTML = (me?.alive && me.role === 'doctor')
+          ? renderTargetGrid('🛡️ دور الدكتور', 'اختر لاعباً لحمايته الليلة', alivePlayers, 'emerald', 'حماية 🛡️', '_docPick')
+          : renderMathDecoy('القرية نائمة... حلّ العملية الحسابية للتمويه');
+      } else if (phase === 'night_corbeau') {
+        stage.innerHTML = (me?.alive && me.role === 'corbeau')
+          ? renderTargetGrid('🐦‍⬛ دور الكوربو', 'اختر لاعباً ليبدأ النهار بصوتين ضده', alivePlayers.filter(p => p.uid !== currentUser.uid), 'slate', 'وسم 🐦‍⬛', '_corbeauPick')
+          : renderMathDecoy('القرية نائمة... حلّ العملية الحسابية للتمويه');
+      } else if (phase === 'night_werewolf') {
+        if (me?.alive && isWolfRole(me.role)) {
+          const canInfect = me.role === 'wolf_father' && !na.fatherInfectUsed && (roomData.round || 1) <= 2;
+          const nonWolves = alivePlayers.filter(p => !isWolfRole(p.role));
+          stage.innerHTML = `
+            <div class="space-y-4">
+              ${renderTargetGrid('🐺 دور الذئاب', 'اختر ضحية الليل للقتل', nonWolves, 'red', 'هجوم 🐺', '_wolfPick')}
+              ${me.role === 'wolf_father' ? `
+                <div class="pt-3 border-t border-white/10">
+                  ${canInfect ? `
+                    <div class="text-xs font-bold text-amber-300 mb-2">🧬 قدرة لو بير الخاصة (الليلتان 1 و 2 فقط - مرة واحدة):</div>
+                    <div class="grid grid-cols-2 gap-2">
+                      ${nonWolves.map(p => `
+                        <button onclick="window._fatherInfect('${p.uid}')" class="p-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-bold text-amber-200">
+                          عدوى ${escapeHtml(p.name)} 🧬
+                        </button>
+                      `).join('')}
+                    </div>
+                  ` : `<div class="text-xs text-slate-400 bg-white/5 p-2.5 rounded-xl">${na.fatherInfectUsed ? 'تم استخدام قدرة العدوى.' : 'انتهت مهلة الليلتين للعدوى.'}</div>`}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        } else {
+          stage.innerHTML = renderMathDecoy('القرية نائمة... حلّ العملية الحسابية للتمويه');
+        }
+      } else if (phase === 'night_wolf_black') {
+        stage.innerHTML = (me?.alive && me.role === 'wolf_black')
+          ? renderTargetGrid('🌑 دور لو نوار (الذئب الأسود)', 'اختر لاعباً لإسكاته (يُمنع من التصويت غداً)', alivePlayers.filter(p => p.uid !== currentUser.uid), 'rose', 'إسكات 🤫', '_blackWolfPick')
+          : renderMathDecoy('القرية نائمة... حلّ العملية الحسابية للتمويه');
+      } else if (phase === 'night_witch') {
+        if (me?.alive && me.role === 'witch') {
+          const victim = players.find(p => p.uid === na.wolfTarget);
+          stage.innerHTML = `
+            <div class="space-y-4">
+              <h3 class="text-lg font-black text-white">🧙‍♀️ دور الساحرة</h3>
+              ${victim && !na.witchHealUsed ? `
+                <button onclick="window._witchAct('heal')" class="w-full p-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-sm">
+                  💚 إنقاذ الضحية (${escapeHtml(victim.name)}) بجرعة الإحياء
+                </button>
+              ` : `<div class="text-xs text-slate-400">جرعة الإنقاذ غير متاحة أو لا توجد ضحية.</div>`}
+              ${!na.witchKillUsed ? `
+                <div class="pt-2">
+                  <div class="text-xs font-bold text-fuchsia-300 mb-2">🧪 أو استخدام جرعة السم ضد لاعب:</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    ${alivePlayers.filter(p => p.uid !== currentUser.uid).map(p => `
+                      <button onclick="window._witchAct('kill', '${p.uid}')" class="p-2.5 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/30 border border-fuchsia-400/40 text-xs font-bold text-fuchsia-200">
+                        تسميم ${escapeHtml(p.name)}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+              <button onclick="window._witchAct('skip')" class="w-full p-3 rounded-2xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white">
+                تخطي الدور ⏭️
+              </button>
+            </div>
+          `;
+        } else {
+          stage.innerHTML = renderMathDecoy('القرية نائمة... حلّ العملية الحسابية للتمويه');
+        }
+      } else if (phase === 'day_discussion') {
+        const votes = roomData.votes || {};
+        const myVote = votes[currentUser.uid];
+        const isSilenced = roomData.silencedUid === currentUser.uid;
+        const voteCounts = {};
+        if (roomData.corbeauCursedUid) voteCounts[roomData.corbeauCursedUid] = 2;
+        Object.entries(votes).forEach(([vUid, targetUid]) => {
+          const voter = players.find(p => p.uid === vUid);
+          voteCounts[targetUid] = (voteCounts[targetUid] || 0) + (voter?.role === 'mayor' ? 2 : 1);
+        });
+
+        stage.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">☀️ التصويت العلني</span>
+              <span class="text-xs text-slate-400">الأصوات: ${Object.keys(votes).length} / ${alivePlayers.length}</span>
+            </div>
+            ${isSilenced ? `<div class="mb-3 p-3 rounded-xl bg-rose-500/20 border border-rose-400/40 text-xs font-bold text-rose-200">🤫 لقد أسكتك الذئب الأسود اليوم ولا يمكنك التصويت.</div>` : ''}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+              ${alivePlayers.map(p => {
+                const count = voteCounts[p.uid] || 0;
+                const isSelected = myVote === p.uid;
+                const canVote = me?.alive && !isSilenced;
+                return `
+                  <button ${canVote ? `onclick="window._castVote('${p.uid}')"` : 'disabled'}
+                    class="p-3.5 rounded-2xl border text-right flex items-center justify-between transition ${isSelected ? 'bg-amber-500/25 border-amber-400' : 'bg-white/5 hover:bg-white/10 border-white/15'} ${!canVote ? 'opacity-60 cursor-not-allowed' : ''}">
+                    <div>
+                      <div class="font-bold text-white text-sm">${escapeHtml(p.name)} ${roomData.corbeauCursedUid === p.uid ? '🐦‍⬛' : ''} ${roomData.silencedUid === p.uid ? '🤫' : ''}</div>
+                      <div class="text-[11px] text-amber-300">${count} ${count === 1 ? 'صوت' : 'أصوات'}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isSelected ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200'}">
+                      ${isSelected ? 'تم ✓' : 'تصويت'}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${isHost ? `<button onclick="window._endDay()" class="w-full btn-primary py-3 rounded-2xl font-black text-white text-sm">⚖️ إنهاء التصويت والانتقال لليل</button>` : ''}
+          </div>
+        `;
+      }
+
+      // Roster
+      $('gameRoster').innerHTML = players.map(p => `
+        <div class="p-2.5 rounded-xl border ${p.alive ? 'bg-white/5 border-white/10' : 'bg-rose-950/30 border-rose-500/20 opacity-60'} flex items-center justify-between">
+          <span class="text-xs font-bold text-white truncate">${escapeHtml(p.name)}</span>
+          <span class="text-xs">${p.alive ? '🟢' : '💀'}</span>
+        </div>
+      `).join('');
+    }
+
+    // ===================== GLOBAL HANDLERS =====================
+    window._cfg = updateRoleConfig;
+    window._seerPick = submitSeerChoice;
+    window._docPick = submitDoctorChoice;
+    window._corbeauPick = submitCorbeauChoice;
+    window._wolfPick = submitWolfChoice;
+    window._fatherInfect = submitFatherInfect;
+    window._blackWolfPick = submitBlackWolfSilence;
+    window._witchAct = submitWitchAction;
+    window._castVote = castVote;
+    window._endDay = endDayVoting;
+
+    $('createRoomBtn').addEventListener('click', createRoom);
+    $('joinRoomBtn').addEventListener('click', joinRoom);
+    $('copyCodeBtn').addEventListener('click', () => currentRoomCode && copyText(currentRoomCode));
+    $('leaveRoomBtn').addEventListener('click', () => {
+      if (unsubscribeRoom) unsubscribeRoom();
+      roomData = null; currentRoomCode = null;
+      showScreen('screenHome');
+    });
+    $('startGameBtn').addEventListener('click', startGame);
+    $('toggleRoleCardBtn').addEventListener('click', () => $('secretRoleCard').classList.toggle('hidden'));
+    $('playAgainBtn').addEventListener('click', () => saveRoomPatch({ phase: 'lobby', winner: null, lastEvent: '' }));
+
+    // Boot
+    initAuth();
+  </script>
+</body>
+</html>
